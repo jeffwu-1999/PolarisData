@@ -1,0 +1,12 @@
+---
+- name: Start Spark Worker
+  shell: "{{ spark_install_dir }}/sbin/start-worker.sh spark://{{ groups['masters'][0] }}:{{ spark_master_port }}"
+  args:
+    creates: "{{ spark_log_dir }}/spark-*-org.apache.spark.deploy.worker.Worker-*.out"
+
+- name: Wait for Worker Web UI
+  wait_for:
+    port: "{{ spark_worker_webui_port }}"
+    host: "{{ ansible_host }}"
+    delay: 5
+    timeout: 60

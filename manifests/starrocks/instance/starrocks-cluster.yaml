@@ -1,0 +1,12 @@
+apiVersion: starrocks.com/v1
+kind: StarRocksCluster
+metadata:
+  name: starrocks-cluster
+  namespace: {{ .Values.Namespace }}
+spec:
+  starRocksFeSpec:
+    image: starrocks/fe-ubuntu:3.2.2
+    replicas: {{ .Values.Replicas }}
+  starRocksBeSpec:
+    image: starrocks/be-ubuntu:3.2.2
+    replicas: {{ .Values.Replicas }}

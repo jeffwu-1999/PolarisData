@@ -1,0 +1,55 @@
+---
+- name: Deploy StarRocks
+  hosts: all
+  become: true
+  tasks:
+    - name: Install Java
+      apt:
+        name: openjdk-8-jdk
+        state: present
+        update_cache: true
+
+    - name: Create StarRocks directories
+      file:
+        path: "{{ item }}"
+        state: directory
+      loop:
+        - "{{ starrocks_install_dir }}"
+        - "{{ starrocks_data_dir }}"
+        - "{{ starrocks_log_dir }}"
+
+    - name: Download StarRocks FE
+      get_url:
+        url: "https://releases.starrocks.cn/starrocks/StarRocks-{{ starrocks_version }}/StarRocks-{{ starrocks_version }}-fe.tar.gz"
+        dest: "/tmp/starrocks-fe-{{ starrocks_version }}.tar.gz"
+
+    - name: Extract StarRocks FE
+      unarchive:
+        src: "/tmp/starrocks-fe-{{ starrocks_version }}.tar.gz"
+        dest: "{{ starrocks_install_dir }}"
+        remote_src: true
+        extra_opts: [--strip-components=1]
+
+    - name: Download StarRocks BE
+      get_url:
+        url: "https://releases.starrocks.cn/starrocks/StarRocks-{{ starrocks_version }}/StarRocks-{{ starrocks_version }}-be.tar.gz"
+        dest: "/tmp/starrocks-be-{{ starrocks_version }}.tar.gz"
+
+    - name: Extract StarRocks BE
+      unarchive:
+        src: "/tmp/starrocks-be-{{ starrocks_version }}.tar.gz"
+        dest: "{{ starrocks_install_dir }}"
+        remote_src: true
+        extra_opts: [--strip-components=1]
+
+- name: Deploy StarRocks FE
+  hosts: fe_nodes
+  become: true
+  roles:
+    - starrocks_fe
+
+- name: Deploy StarRocks BE
+  hosts: be_nodes
+  become: true
+  roles:
+    - starrocks_be

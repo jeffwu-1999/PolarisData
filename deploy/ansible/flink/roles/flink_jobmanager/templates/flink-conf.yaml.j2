@@ -1,0 +1,12 @@
+jobmanager.rpc.address: {{ ansible_host }}
+jobmanager.rpc.port: {{ flink_jobmanager_port }}
+jobmanager.memory.process.size: {{ flink_jobmanager_memory }}
+taskmanager.memory.process.size: {{ flink_taskmanager_memory }}
+taskmanager.numberOfTaskSlots: {{ flink_taskmanager_slots }}
+rest.port: {{ flink_jobmanager_webui_port }}
+rest.address: {{ ansible_host }}
+web.submit.enable: true
+state.backend: rocksdb
+state.checkpoints.dir: hdfs://{{ hdfs_namenode }}/flink/checkpoints
+state.savepoints.dir: hdfs://{{ hdfs_namenode }}/flink/savepoints
+historyserver.web.port: 8082

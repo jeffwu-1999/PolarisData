@@ -1,0 +1,27 @@
+---
+- name: Create BE storage directory
+  file:
+    path: "{{ starrocks_data_dir }}/be/storage"
+    state: directory
+
+- name: Configure BE
+  template:
+    src: be.conf.j2
+    dest: "{{ starrocks_install_dir }}/be/conf/be.conf"
+
+- name: Start BE
+  shell: "{{ starrocks_install_dir }}/be/bin/start_be.sh --daemon"
+  args:
+    creates: "{{ starrocks_log_dir }}/be.INFO"
+
+- name: Wait for BE HTTP port
+  wait_for:
+    port: "{{ be_http_port }}"
+    host: "{{ ansible_host }}"
+    delay: 10
+    timeout: 120
+
+- name: Register BE node to FE
+  shell: "mysql -h {{ groups['fe_nodes'][0] }} -P {{ fe_query_port }} -u root -e \"ALTER SYSTEM ADD BACKEND '{{ ansible_host }}:{{ be_heartbeat_port }}';\""
+  delegate_to: "{{ groups['fe_nodes'][0] }}"
+  ignore_errors: true

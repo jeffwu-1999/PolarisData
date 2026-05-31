@@ -1,0 +1,20 @@
+---
+- name: Create JournalNode data directory
+  file:
+    path: "{{ journalnode_data_dir }}"
+    state: directory
+    owner: hdfs
+    group: hdfs
+    mode: "0755"
+
+- name: Start JournalNode
+  shell: "{{ hdfs_install_dir }}/bin/hdfs --daemon start journalnode"
+  args:
+    creates: "{{ hdfs_log_dir }}/hdfs-hdfs-journalnode-*.log"
+
+- name: Wait for JournalNode to be ready
+  wait_for:
+    port: "{{ journalnode_port }}"
+    host: "{{ ansible_host }}"
+    delay: 5
+    timeout: 60

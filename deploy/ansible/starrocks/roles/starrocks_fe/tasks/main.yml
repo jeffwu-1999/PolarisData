@@ -1,0 +1,27 @@
+---
+- name: Create FE meta directory
+  file:
+    path: "{{ starrocks_data_dir }}/fe/meta"
+    state: directory
+
+- name: Configure FE
+  template:
+    src: fe.conf.j2
+    dest: "{{ starrocks_install_dir }}/fe/conf/fe.conf"
+
+- name: Start FE (first time - helper script)
+  shell: "{{ starrocks_install_dir }}/fe/bin/start_fe.sh --daemon"
+  args:
+    creates: "{{ starrocks_log_dir }}/fe.log"
+
+- name: Wait for FE HTTP port
+  wait_for:
+    port: "{{ fe_http_port }}"
+    host: "{{ ansible_host }}"
+    delay: 10
+    timeout: 120
+
+- name: Verify FE is healthy
+  uri:
+    url: "http://{{ ansible_host }}:{{ fe_http_port }}/api/health"
+    status_code: 200

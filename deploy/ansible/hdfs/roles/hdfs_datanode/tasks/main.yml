@@ -1,0 +1,22 @@
+---
+- name: Create DataNode data directory
+  file:
+    path: "{{ datanode_data_dir }}"
+    state: directory
+    owner: hdfs
+    group: hdfs
+    mode: "0755"
+
+- name: Start DataNode
+  shell: "{{ hdfs_install_dir }}/bin/hdfs --daemon start datanode"
+  args:
+    creates: "{{ hdfs_log_dir }}/hdfs-hdfs-datanode-*.log"
+  environment:
+    JAVA_HOME: "{{ java_home }}"
+
+- name: Wait for DataNode to be ready
+  wait_for:
+    port: "{{ datanode_port }}"
+    host: "{{ ansible_host }}"
+    delay: 5
+    timeout: 60

@@ -1,0 +1,30 @@
+---
+- name: Format NameNode (first time only)
+  shell: "{{ hdfs_install_dir }}/bin/hdfs namenode -format -force"
+  args:
+    creates: "{{ hdfs_data_dir }}/namenode/current/VERSION"
+  environment:
+    JAVA_HOME: "{{ java_home }}"
+
+- name: Start NameNode
+  shell: "{{ hdfs_install_dir }}/bin/hdfs --daemon start namenode"
+  args:
+    creates: "{{ hdfs_log_dir }}/hdfs-hdfs-namenode-*.log"
+  environment:
+    JAVA_HOME: "{{ java_home }}"
+
+- name: Wait for NameNode to be ready
+  wait_for:
+    port: "{{ namenode_port }}"
+    host: "{{ ansible_host }}"
+    delay: 10
+    timeout: 120
+
+- name: Verify NameNode health
+  uri:
+    url: "http://{{ ansible_host }}:{{ namenode_port }}/jmx?qry=Hadoop:service=NameNode,name=NameNodeStatus"
+    return_content: true
+  register: namenode_status
+  until: "'active' in namenode_status.content or 'standby' in namenode_status.content"
+  retries: 10
+  delay: 10

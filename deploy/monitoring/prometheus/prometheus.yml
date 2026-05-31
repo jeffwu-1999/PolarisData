@@ -1,0 +1,72 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - alertmanager:9093
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+scrape_configs:
+  - job_name: 'polarisdata-api'
+    static_configs:
+      - targets: ['host.docker.internal:8080']
+    metrics_path: /metrics
+    scrape_interval: 15s
+
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['node-exporter:9100']
+    scrape_interval: 15s
+
+  - job_name: 'hdfs'
+    static_configs:
+      - targets: []
+    metrics_path: /jmx
+    scrape_interval: 30s
+
+  - job_name: 'spark-master'
+    static_configs:
+      - targets: []
+    metrics_path: /metrics/json
+    scrape_interval: 30s
+
+  - job_name: 'spark-worker'
+    static_configs:
+      - targets: []
+    metrics_path: /metrics/json
+    scrape_interval: 30s
+
+  - job_name: 'spark-apps'
+    static_configs:
+      - targets: []
+    metrics_path: /metrics/json
+    scrape_interval: 30s
+
+  - job_name: 'flink-jobmanager'
+    static_configs:
+      - targets: []
+    metrics_path: /
+    scrape_interval: 15s
+
+  - job_name: 'flink-taskmanager'
+    static_configs:
+      - targets: []
+    metrics_path: /
+    scrape_interval: 15s
+
+  - job_name: 'starrocks-fe'
+    static_configs:
+      - targets: []
+    metrics_path: /metrics
+    scrape_interval: 15s
+
+  - job_name: 'starrocks-be'
+    static_configs:
+      - targets: []
+    metrics_path: /metrics
+    scrape_interval: 15s

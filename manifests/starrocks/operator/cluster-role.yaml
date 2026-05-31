@@ -1,0 +1,33 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: starrocks-operator
+rules:
+- apiGroups: ["starrocks.com"]
+  resources: ["starrocksclusters", "starrocksclusters/status", "starrocksclusters/finalizers", "cnodes", "cnodes/status", "cnodes/finalizers"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+- apiGroups: ["apps"]
+  resources: ["statefulsets", "deployments", "statefulsets/status", "deployments/status"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+- apiGroups: [""]
+  resources: ["pods", "pods/status", "services", "services/status", "configmaps", "secrets", "endpoints", "endpoints/status", "persistentvolumeclaims", "persistentvolumeclaims/status", "events", "nodes"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+- apiGroups: ["coordination.k8s.io"]
+  resources: ["leases"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+- apiGroups: ["autoscaling"]
+  resources: ["horizontalpodautoscalers"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: starrocks-operator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: starrocks-operator
+subjects:
+- kind: ServiceAccount
+  name: starrocks-operator
+  namespace: {{ .Values.Namespace }}

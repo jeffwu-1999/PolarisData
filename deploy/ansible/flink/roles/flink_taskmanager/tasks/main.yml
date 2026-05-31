@@ -1,0 +1,19 @@
+---
+- name: Configure TaskManager flink-conf.yaml with JobManager address
+  template:
+    src: flink-conf.yaml.j2
+    dest: "{{ flink_install_dir }}/conf/flink-conf.yaml"
+  vars:
+    ansible_host: "{{ groups['jobmanagers'][0] }}"
+
+- name: Start Flink TaskManager
+  shell: "{{ flink_install_dir }}/bin/taskmanager.sh start"
+  args:
+    creates: "{{ flink_log_dir }}/flink-*-standalone-*.log"
+
+- name: Wait for TaskManager data port
+  wait_for:
+    port: "{{ flink_taskmanager_data_port }}"
+    host: "{{ ansible_host }}"
+    delay: 5
+    timeout: 60

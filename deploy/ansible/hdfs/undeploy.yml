@@ -1,0 +1,27 @@
+---
+- name: Undeploy HDFS
+  hosts: all
+  become: true
+  tasks:
+    - name: Stop HDFS daemons
+      shell: "{{ hdfs_install_dir }}/bin/hdfs --daemon stop namenode; {{ hdfs_install_dir }}/bin/hdfs --daemon stop datanode; {{ hdfs_install_dir }}/bin/hdfs --daemon stop journalnode"
+      ignore_errors: true
+
+    - name: Remove HDFS data directories
+      file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - "{{ hdfs_data_dir }}"
+        - "{{ datanode_data_dir }}"
+        - "{{ journalnode_data_dir }}"
+
+    - name: Remove HDFS install directory
+      file:
+        path: "{{ hdfs_install_dir }}"
+        state: absent
+
+    - name: Remove HDFS user
+      user:
+        name: hdfs
+        state: absent

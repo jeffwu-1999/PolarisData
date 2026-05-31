@@ -1,0 +1,58 @@
+---
+- name: Install Java
+  apt:
+    name: openjdk-8-jdk
+    state: present
+    update_cache: true
+
+- name: Create HDFS directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ hdfs_install_dir }}"
+    - "{{ hdfs_data_dir }}"
+    - "{{ hdfs_log_dir }}"
+
+- name: Download HDFS
+  get_url:
+    url: "https://archive.apache.org/dist/hadoop/common/hadoop-{{ hdfs_version }}/hadoop-{{ hdfs_version }}.tar.gz"
+    dest: "/tmp/hadoop-{{ hdfs_version }}.tar.gz"
+    mode: "0644"
+  register: download_result
+
+- name: Extract HDFS
+  unarchive:
+    src: "/tmp/hadoop-{{ hdfs_version }}.tar.gz"
+    dest: "{{ hdfs_install_dir }}"
+    remote_src: true
+    extra_opts: [--strip-components=1]
+
+- name: Set JAVA_HOME in hadoop-env.sh
+  lineinfile:
+    path: "{{ hdfs_install_dir }}/etc/hadoop/hadoop-env.sh"
+    regexp: "^export JAVA_HOME"
+    line: "export JAVA_HOME={{ java_home }}"
+
+- name: Set HDFS heap size
+  lineinfile:
+    path: "{{ hdfs_install_dir }}/etc/hadoop/hadoop-env.sh"
+    regexp: "^export HADOOP_HEAPSIZE"
+    line: "export HADOOP_HEAPSIZE={{ hdfs_heap_size }}"
+
+- name: Configure core-site.xml
+  template:
+    src: core-site.xml.j2
+    dest: "{{ hdfs_install_dir }}/etc/hadoop/core-site.xml"
+
+- name: Configure hdfs-site.xml
+  template:
+    src: hdfs-site.xml.j2
+    dest: "{{ hdfs_install_dir }}/etc/hadoop/hdfs-site.xml"
+
+- name: Create HDFS user
+  user:
+    name: hdfs
+    system: true
+    shell: /bin/bash

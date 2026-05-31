@@ -1,0 +1,14 @@
+hdfs_version: "3.3.6"
+hdfs_install_dir: "/opt/hdfs"
+hdfs_data_dir: "/data/hdfs"
+hdfs_log_dir: "/var/log/hdfs"
+java_home: "/usr/lib/jvm/java-8-openjdk"
+hdfs_replication: 3
+hdfs_block_size: 128M
+namenode_port: 9870
+namenode_rpc_port: 8020
+datanode_port: 9866
+datanode_data_dir: "/data/hdfs/datanode"
+journalnode_port: 8485
+journalnode_data_dir: "/data/hdfs/journalnode"
+hdfs_heap_size: "2g"

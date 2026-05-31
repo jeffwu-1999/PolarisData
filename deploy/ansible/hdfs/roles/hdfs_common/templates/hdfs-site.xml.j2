@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<configuration>
+  <property>
+    <name>dfs.replication</name>
+    <value>{{ hdfs_replication }}</value>
+  </property>
+  <property>
+    <name>dfs.blocksize</name>
+    <value>{{ hdfs_block_size }}</value>
+  </property>
+  <property>
+    <name>dfs.namenode.http-address</name>
+    <value>0.0.0.0:{{ namenode_port }}</value>
+  </property>
+  <property>
+    <name>dfs.namenode.rpc-address</name>
+    <value>0.0.0.0:{{ namenode_rpc_port }}</value>
+  </property>
+  <property>
+    <name>dfs.datanode.http-address</name>
+    <value>0.0.0.0:{{ datanode_port }}</value>
+  </property>
+  <property>
+    <name>dfs.datanode.data.dir</name>
+    <value>{{ datanode_data_dir }}</value>
+  </property>
+  <property>
+    <name>dfs.journalnode.http-address</name>
+    <value>0.0.0.0:{{ journalnode_port }}</value>
+  </property>
+  <property>
+    <name>dfs.permissions.enabled</name>
+    <value>true</value>
+  </property>
+  <property>
+    <name>dfs.namenode.acls.enabled</name>
+    <value>true</value>
+  </property>
+</configuration>

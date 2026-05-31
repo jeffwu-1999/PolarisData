@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: hdfs-namenode
+  namespace: {{ .Values.Namespace }}
+  labels:
+    app: hdfs-namenode
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hdfs-namenode
+  template:
+    metadata:
+      labels:
+        app: hdfs-namenode
+    spec:
+      containers:
+        - name: namenode
+          image: apache/hadoop:{{ .Values.Version }}
+          command: ["sh", "-c", "if [ ! -d /data/hdfs/dfs/name/current ]; then /opt/hadoop/bin/hdfs namenode -format -force; fi && exec /opt/hadoop/bin/hdfs namenode"]
+          ports:
+            - containerPort: 9870
+            - containerPort: 8020
+          env:
+            - name: HADOOP_HEAPSIZE
+              value: "2g"
+          volumeMounts:
+            - name: namenode-data
+              mountPath: /data/hdfs
+            - name: hdfs-config
+              subPath: core-site.xml
+              mountPath: /opt/hadoop/etc/hadoop/core-site.xml
+            - name: hdfs-config
+              subPath: hdfs-site.xml
+              mountPath: /opt/hadoop/etc/hadoop/hdfs-site.xml
+          resources:
+            requests:
+              cpu: "2"
+              memory: "4Gi"
+            limits:
+              cpu: "4"
+              memory: "8Gi"
+      volumes:
+        - name: hdfs-config
+          configMap:
+            name: hdfs-config
+  volumeClaimTemplates:
+    - metadata:
+        name: namenode-data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 50Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hdfs-namenode
+  namespace: {{ .Values.Namespace }}
+spec:
+  clusterIP: None
+  ports:
+    - name: http
+      port: 9870
+    - name: rpc
+      port: 8020
+  selector:
+    app: hdfs-namenode

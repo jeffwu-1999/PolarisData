@@ -1,0 +1,48 @@
+---
+- name: Deploy Flink
+  hosts: all
+  become: true
+  tasks:
+    - name: Install Java
+      apt:
+        name: openjdk-8-jdk
+        state: present
+        update_cache: true
+
+    - name: Create Flink directories
+      file:
+        path: "{{ item }}"
+        state: directory
+      loop:
+        - "{{ flink_install_dir }}"
+        - "{{ flink_data_dir }}"
+        - "{{ flink_log_dir }}"
+
+    - name: Download Flink
+      get_url:
+        url: "https://archive.apache.org/dist/flink/flink-{{ flink_version }}/flink-{{ flink_version }}-bin-scala_2.12.tgz"
+        dest: "/tmp/flink-{{ flink_version }}.tar.gz"
+
+    - name: Extract Flink
+      unarchive:
+        src: "/tmp/flink-{{ flink_version }}.tar.gz"
+        dest: "{{ flink_install_dir }}"
+        remote_src: true
+        extra_opts: [--strip-components=1]
+
+    - name: Configure flink-conf.yaml
+      template:
+        src: flink-conf.yaml.j2
+        dest: "{{ flink_install_dir }}/conf/flink-conf.yaml"
+
+- name: Deploy Flink JobManager
+  hosts: jobmanagers
+  become: true
+  roles:
+    - flink_jobmanager
+
+- name: Deploy Flink TaskManagers
+  hosts: taskmanagers
+  become: true
+  roles:
+    - flink_taskmanager

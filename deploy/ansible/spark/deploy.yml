@@ -1,0 +1,53 @@
+---
+- name: Deploy Spark
+  hosts: all
+  become: true
+  tasks:
+    - name: Install Java
+      apt:
+        name: openjdk-8-jdk
+        state: present
+        update_cache: true
+
+    - name: Create Spark directories
+      file:
+        path: "{{ item }}"
+        state: directory
+      loop:
+        - "{{ spark_install_dir }}"
+        - "{{ spark_data_dir }}"
+        - "{{ spark_log_dir }}"
+
+    - name: Download Spark
+      get_url:
+        url: "https://archive.apache.org/dist/spark/spark-{{ spark_version }}/spark-{{ spark_version }}-bin-hadoop3.tgz"
+        dest: "/tmp/spark-{{ spark_version }}.tar.gz"
+
+    - name: Extract Spark
+      unarchive:
+        src: "/tmp/spark-{{ spark_version }}.tar.gz"
+        dest: "{{ spark_install_dir }}"
+        remote_src: true
+        extra_opts: [--strip-components=1]
+
+    - name: Configure spark-env.sh
+      template:
+        src: spark-env.sh.j2
+        dest: "{{ spark_install_dir }}/conf/spark-env.sh"
+
+    - name: Configure spark-defaults.conf
+      template:
+        src: spark-defaults.conf.j2
+        dest: "{{ spark_install_dir }}/conf/spark-defaults.conf"
+
+- name: Deploy Spark Master
+  hosts: masters
+  become: true
+  roles:
+    - spark_master
+
+- name: Deploy Spark Workers
+  hosts: workers
+  become: true
+  roles:
+    - spark_worker

@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: hdfs-datanode
+  namespace: {{ .Values.Namespace }}
+  labels:
+    app: hdfs-datanode
+spec:
+  replicas: {{ .Values.Replicas }}
+  selector:
+    matchLabels:
+      app: hdfs-datanode
+  template:
+    metadata:
+      labels:
+        app: hdfs-datanode
+    spec:
+      containers:
+        - name: datanode
+          image: apache/hadoop:{{ .Values.Version }}
+          command: ["sh", "-c", "exec /opt/hadoop/bin/hdfs datanode"]
+          ports:
+            - containerPort: 9866
+          env:
+            - name: HADOOP_HEAPSIZE
+              value: "1g"
+          volumeMounts:
+            - name: datanode-data
+              mountPath: /data/hdfs
+            - name: hdfs-config
+              subPath: core-site.xml
+              mountPath: /opt/hadoop/etc/hadoop/core-site.xml
+            - name: hdfs-config
+              subPath: hdfs-site.xml
+              mountPath: /opt/hadoop/etc/hadoop/hdfs-site.xml
+          resources:
+            requests:
+              cpu: "1"
+              memory: "2Gi"
+            limits:
+              cpu: "2"
+              memory: "4Gi"
+      volumes:
+        - name: hdfs-config
+          configMap:
+            name: hdfs-config
+  volumeClaimTemplates:
+    - metadata:
+        name: datanode-data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 200Gi

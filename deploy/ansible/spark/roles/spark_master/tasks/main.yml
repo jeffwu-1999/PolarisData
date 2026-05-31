@@ -1,0 +1,22 @@
+---
+- name: Start Spark Master
+  shell: "{{ spark_install_dir }}/sbin/start-master.sh"
+  args:
+    creates: "{{ spark_log_dir }}/spark-*-org.apache.spark.deploy.master.Master-*.out"
+
+- name: Start Spark History Server
+  shell: "{{ spark_install_dir }}/sbin/start-history-server.sh"
+  args:
+    creates: "{{ spark_log_dir }}/spark-*-org.apache.spark.deploy.history.HistoryServer-*.out"
+
+- name: Wait for Master Web UI
+  wait_for:
+    port: "{{ spark_master_webui_port }}"
+    host: "{{ ansible_host }}"
+    delay: 5
+    timeout: 60
+
+- name: Verify Master is alive
+  uri:
+    url: "http://{{ ansible_host }}:{{ spark_master_webui_port }}"
+    status_code: 200

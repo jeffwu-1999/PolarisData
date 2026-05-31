@@ -1,0 +1,37 @@
+groups:
+  - name: bigdata_platform
+    rules:
+      - alert: NodeCPUHigh
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Node CPU usage > 90%"
+          description: "CPU usage on {{ $labels.instance }} is {{ $value }}%"
+
+      - alert: NodeMemoryHigh
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Node memory usage > 90%"
+          description: "Memory usage on {{ $labels.instance }} is {{ $value }}%"
+
+      - alert: NodeDiskHigh
+        expr: (1 - (node_filesystem_avail_bytes{fstype!~"tmpfs|fuse.*"} / node_filesystem_size_bytes{fstype!~"tmpfs|fuse.*"})) * 100 > 85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Node disk usage > 85%"
+          description: "Disk usage on {{ $labels.instance }} is {{ $value }}%"
+
+      - alert: NodeDown
+        expr: up{job="node-exporter"} == 0
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Node {{ $labels.instance }} is down"

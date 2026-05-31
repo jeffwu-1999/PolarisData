@@ -1,0 +1,7 @@
+spark.master                     spark://{{ ansible_host }}:{{ spark_master_port }}
+spark.eventLog.enabled           true
+spark.eventLog.dir               hdfs://{{ hdfs_namenode }}/spark-events
+spark.history.fs.logDirectory    hdfs://{{ hdfs_namenode }}/spark-events
+spark.serializer                 org.apache.spark.serializer.KryoSerializer
+spark.driver.memory              2g
+spark.executor.memory            4g

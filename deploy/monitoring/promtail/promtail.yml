@@ -1,0 +1,54 @@
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  - job_name: system
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: varlogs
+          __path__: /var/log/*log
+
+  - job_name: hdfs
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: hdfs
+          component: hdfs
+          __path__: /var/log/hdfs/*.log
+
+  - job_name: spark
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: spark
+          component: spark
+          __path__: /var/log/spark/*.log
+
+  - job_name: flink
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: flink
+          component: flink
+          __path__: /var/log/flink/*.log
+
+  - job_name: starrocks
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: starrocks
+          component: starrocks
+          __path__: /var/log/starrocks/*.log

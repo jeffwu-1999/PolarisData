@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: polaris-platform-core
+  namespace: {{ .Values.Namespace }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: polaris-platform-core
+  template:
+    metadata:
+      labels:
+        app: polaris-platform-core
+    spec:
+      containers:
+      - name: polaris-api
+        image: polarisdata/polaris-api:{{ .Values.Version }}
+        ports:
+        - containerPort: 8080
+        env:
+        - name: POLARIS_NAMESPACE
+          valueFrom:
+            configMapKeyRef:
+              name: polaris-config
+              key: POLARIS_NAMESPACE
+        - name: POLARIS_VERSION
+          valueFrom:
+            configMapKeyRef:
+              name: polaris-config
+              key: POLARIS_VERSION
+        - name: POLARIS_DB_PATH
+          value: /data/polarisdata.db
+        volumeMounts:
+        - name: data
+          mountPath: /data
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: polaris-data

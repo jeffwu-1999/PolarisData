@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PolarisData - StarRocks Manager</title>
+<style>
+:root {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface2: #334155;
+  --border: #475569;
+  --text: #f1f5f9;
+  --text2: #94a3b8;
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --success: #22c55e;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --radius: 8px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+.container { max-width: 960px; margin: 0 auto; padding: 24px; }
+header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 20px 0; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+}
+header h1 { font-size: 22px; font-weight: 700; }
+header span { color: var(--text2); font-size: 14px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
+}
+.card h2 { font-size: 15px; font-weight: 600; margin-bottom: 16px; color: var(--text2); text-transform: uppercase; letter-spacing: .5px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+.form-group.full { grid-column: 1 / -1; }
+.form-group label { font-size: 13px; color: var(--text2); }
+.form-group input, .form-group select {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 4px;
+  padding: 8px 12px; color: var(--text); font-size: 14px; outline: none;
+}
+.form-group input:focus { border-color: var(--primary); }
+.btn-group { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 20px; border: none; border-radius: 6px; font-size: 14px;
+  font-weight: 500; cursor: pointer; transition: all .15s; white-space: nowrap;
+}
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover:not(:disabled) { background: #dc2626; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.btn-outline:hover:not(:disabled) { border-color: var(--text); }
+.badge {
+  display: inline-block; padding: 2px 10px; border-radius: 12px;
+  font-size: 12px; font-weight: 600;
+}
+.badge-success { background: rgba(34,197,94,.15); color: var(--success); }
+.badge-danger { background: rgba(239,68,68,.15); color: var(--danger); }
+.badge-warning { background: rgba(245,158,11,.15); color: var(--warning); }
+.badge-info { background: rgba(59,130,246,.15); color: var(--primary); }
+.status-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.status-row .label { color: var(--text2); font-size: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--text2); font-weight: 500; font-size: 13px; }
+td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+tr:last-child td { border-bottom: none; }
+.status-msg { margin-top: 8px; padding: 10px 14px; border-radius: 6px; font-size: 13px; max-height: 300px; overflow-y: auto; white-space: pre-wrap; word-break: break-word; }
+.status-msg.info { background: rgba(59,130,246,.1); border: 1px solid rgba(59,130,246,.2); color: var(--primary); }
+.status-msg.error { background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.2); color: var(--danger); }
+.status-msg.success { background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.2); color: var(--success); }
+.spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin .6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.scale-group { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.scale-group input { width: 80px; }
+.hidden { display: none !important; }
+@media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>&#8902; PolarisData</h1>
+    <span>StarRocks Deployment Manager</span>
+  </header>
+
+  <div class="card" id="config-card">
+    <h2>Configuration</h2>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label for="kubeconfig">Kubeconfig Path</label>
+        <input type="text" id="kubeconfig" placeholder="/home/user/.kube/config">
+      </div>
+      <div class="form-group">
+        <label for="namespace">Namespace</label>
+        <input type="text" id="namespace" placeholder="polarisdata">
+      </div>
+      <div class="form-group">
+        <label for="version">Version</label>
+        <input type="text" id="version" placeholder="latest">
+      </div>
+      <div class="form-group">
+        <label for="replicas">Replicas (FE &amp; BE)</label>
+        <input type="number" id="replicas" min="1" value="3">
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="saveConfig()">Save Config</button>
+      <button class="btn btn-outline" onclick="loadConfig()">Refresh</button>
+    </div>
+    <div id="config-msg" class="status-msg hidden"></div>
+  </div>
+
+  <div class="card">
+    <h2>Actions</h2>
+    <div class="btn-group">
+      <button class="btn btn-primary" id="btn-install" onclick="doInstall()">&#9654; Install / Upgrade</button>
+      <button class="btn btn-danger" id="btn-uninstall" onclick="doUninstall()">&#10005; Uninstall</button>
+    </div>
+    <div class="scale-group">
+      <label style="font-size:13px;color:var(--text2)">Scale replicas:</label>
+      <input type="number" id="scale-replicas" min="1" value="3">
+      <button class="btn btn-outline" id="btn-scale" onclick="doScale()">Apply</button>
+    </div>
+    <div id="action-msg" class="status-msg hidden"></div>
+  </div>
+
+  <div class="card">
+    <h2>Status</h2>
+    <div id="status-content">
+      <div class="status-row">
+        <span class="label">Component:</span>
+        <span id="status-name" style="font-weight:600">-</span>
+        <span id="status-badge"></span>
+      </div>
+      <table>
+        <thead><tr><th>Name</th><th>Kind</th><th>Status</th><th>Reason</th></tr></thead>
+        <tbody id="status-table-body">
+          <tr><td colspan="4" style="color:var(--text2);text-align:center">Click refresh to load status</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-outline" onclick="refreshStatus()">&#8635; Refresh Status</button>
+    </div>
+    <div id="status-msg" class="status-msg hidden"></div>
+  </div>
+</div>
+
+<script>
+const API = '';
+
+async function api(path, opts = {}) {
+  const res = await fetch(API + path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...opts,
+  });
+  return res.json();
+}
+
+function showMsg(el, msg, type) {
+  el.className = 'status-msg ' + type;
+  el.textContent = typeof msg === 'string' ? msg : JSON.stringify(msg, null, 2);
+  el.classList.remove('hidden');
+}
+
+function hideMsg(el) {
+  el.classList.add('hidden');
+}
+
+function setLoading(id, loading) {
+  document.getElementById(id).disabled = loading;
+}
+
+async function loadConfig() {
+  const res = await api('/api/config');
+  if (res.success) {
+    document.getElementById('kubeconfig').value = res.data.kubeconfig || '';
+    document.getElementById('namespace').value = res.data.namespace || '';
+    document.getElementById('version').value = res.data.version || '';
+    document.getElementById('replicas').value = res.data.replicas || 3;
+  }
+}
+
+async function saveConfig() {
+  const cfg = {
+    kubeconfig: document.getElementById('kubeconfig').value,
+    namespace: document.getElementById('namespace').value,
+    version: document.getElementById('version').value,
+    replicas: parseInt(document.getElementById('replicas').value) || 3,
+  };
+  const msgEl = document.getElementById('config-msg');
+  hideMsg(msgEl);
+  const res = await api('/api/config', {
+    method: 'POST',
+    body: JSON.stringify(cfg),
+  });
+  if (res.success) {
+    showMsg(msgEl, 'Config saved', 'success');
+  } else {
+    showMsg(msgEl, res.error, 'error');
+  }
+}
+
+async function doInstall() {
+  const msgEl = document.getElementById('action-msg');
+  hideMsg(msgEl);
+  setLoading('btn-install', true);
+  showMsg(msgEl, 'Installing... This may take a few minutes.', 'info');
+  const res = await api('/api/install', { method: 'POST' });
+  setLoading('btn-install', false);
+  if (res.success) {
+    showMsg(msgEl, 'Install complete! Status: ' + (res.data.phase || 'OK'), 'success');
+    renderStatus(res.data);
+  } else {
+    showMsg(msgEl, 'Install failed: ' + res.error, 'error');
+  }
+}
+
+async function doUninstall() {
+  if (!confirm('Are you sure you want to uninstall StarRocks? This will delete all resources.')) return;
+  const msgEl = document.getElementById('action-msg');
+  hideMsg(msgEl);
+  setLoading('btn-uninstall', true);
+  showMsg(msgEl, 'Uninstalling...', 'info');
+  const res = await api('/api/uninstall', { method: 'POST' });
+  setLoading('btn-uninstall', false);
+  if (res.success) {
+    showMsg(msgEl, 'Uninstall initiated successfully', 'success');
+  } else {
+    showMsg(msgEl, 'Uninstall failed: ' + res.error, 'error');
+  }
+}
+
+async function doScale() {
+  const replicas = parseInt(document.getElementById('scale-replicas').value) || 3;
+  if (replicas < 1) { alert('Replicas must be >= 1'); return; }
+  const msgEl = document.getElementById('action-msg');
+  hideMsg(msgEl);
+  setLoading('btn-scale', true);
+  const res = await api('/api/scale', {
+    method: 'POST',
+    body: JSON.stringify({ replicas }),
+  });
+  setLoading('btn-scale', false);
+  if (res.success) {
+    showMsg(msgEl, 'Scaled to ' + res.data.replicas + ' replicas', 'success');
+  } else {
+    showMsg(msgEl, 'Scale failed: ' + res.error, 'error');
+  }
+}
+
+function renderStatus(data) {
+  if (!data) return;
+  document.getElementById('status-name').textContent = data.name || '-';
+  const badge = document.getElementById('status-badge');
+  const phase = data.phase || 'Unknown';
+  badge.textContent = phase;
+  badge.className = 'badge ' + (
+    phase === 'Running' ? 'badge-success' :
+    phase === 'Failed' ? 'badge-danger' :
+    phase === 'Installing' ? 'badge-warning' :
+    'badge-info'
+  );
+  const tbody = document.getElementById('status-table-body');
+  if (data.resources && data.resources.length > 0) {
+    tbody.innerHTML = data.resources.map(r => {
+      const ready = r.ready || false;
+      return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.kind) + '</td><td><span class="badge ' + (ready ? 'badge-success' : 'badge-warning') + '">' + (ready ? 'Ready' : 'Pending') + '</span></td><td style="color:var(--text2)">' + (r.reason ? esc(r.reason) : '-') + '</td></tr>';
+    }).join('');
+  } else {
+    tbody.innerHTML = '<tr><td colspan="4" style="color:var(--text2);text-align:center">No resources</td></tr>';
+  }
+}
+
+async function refreshStatus() {
+  const msgEl = document.getElementById('status-msg');
+  hideMsg(msgEl);
+  showMsg(msgEl, 'Loading status...', 'info');
+  const res = await api('/api/status');
+  hideMsg(msgEl);
+  if (res.success) {
+    renderStatus(res.data);
+  } else {
+    showMsg(msgEl, 'Failed to get status: ' + res.error, 'error');
+  }
+}
+
+function esc(s) {
+  if (!s) return '-';
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+loadConfig();
+refreshStatus();
+</script>
+</body>
+</html>

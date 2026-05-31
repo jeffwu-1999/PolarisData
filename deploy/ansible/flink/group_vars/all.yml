@@ -1,0 +1,12 @@
+flink_version: "1.18.0"
+flink_install_dir: "/opt/flink"
+flink_data_dir: "/data/flink"
+flink_log_dir: "/var/log/flink"
+java_home: "/usr/lib/jvm/java-8-openjdk"
+flink_jobmanager_port: 6123
+flink_jobmanager_webui_port: 8081
+flink_taskmanager_data_port: 6122
+flink_taskmanager_slots: 4
+flink_taskmanager_memory: "4096m"
+flink_jobmanager_memory: "1600m"
+hdfs_namenode: "192.168.1.10:8020"

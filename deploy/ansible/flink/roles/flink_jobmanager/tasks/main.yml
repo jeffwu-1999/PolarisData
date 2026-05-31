@@ -1,0 +1,17 @@
+---
+- name: Start Flink JobManager
+  shell: "{{ flink_install_dir }}/bin/jobmanager.sh start"
+  args:
+    creates: "{{ flink_log_dir }}/flink-*-standalone-*.log"
+
+- name: Wait for Flink Web UI
+  wait_for:
+    port: "{{ flink_jobmanager_webui_port }}"
+    host: "{{ ansible_host }}"
+    delay: 5
+    timeout: 60
+
+- name: Verify Flink Dashboard
+  uri:
+    url: "http://{{ ansible_host }}:{{ flink_jobmanager_webui_port }}"
+    status_code: 200

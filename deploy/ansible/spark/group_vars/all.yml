@@ -1,0 +1,12 @@
+spark_version: "3.5.0"
+spark_install_dir: "/opt/spark"
+spark_data_dir: "/data/spark"
+spark_log_dir: "/var/log/spark"
+java_home: "/usr/lib/jvm/java-8-openjdk"
+hdfs_namenode: "192.168.1.10:8020"
+spark_master_port: 7077
+spark_master_webui_port: 8080
+spark_worker_webui_port: 8081
+spark_worker_cores: 4
+spark_worker_memory: "8g"
+spark_history_port: 18080

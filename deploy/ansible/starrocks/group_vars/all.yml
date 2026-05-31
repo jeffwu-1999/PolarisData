@@ -1,0 +1,14 @@
+starrocks_version: "3.2.2"
+starrocks_install_dir: "/opt/starrocks"
+starrocks_data_dir: "/data/starrocks"
+starrocks_log_dir: "/var/log/starrocks"
+java_home: "/usr/lib/jvm/java-8-openjdk"
+fe_http_port: 8030
+fe_rpc_port: 9020
+fe_query_port: 9030
+fe_edit_log_port: 9010
+be_http_port: 8040
+be_be_port: 9060
+be_query_port: 9030
+be_heartbeat_port: 9050
+be_brpc_port: 8060

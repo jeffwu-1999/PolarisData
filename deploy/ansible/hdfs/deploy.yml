@@ -1,0 +1,24 @@
+---
+- name: Deploy HDFS
+  hosts: all
+  become: true
+  roles:
+    - hdfs_common
+
+- name: Deploy HDFS JournalNodes
+  hosts: journalnodes
+  become: true
+  roles:
+    - hdfs_journalnode
+
+- name: Deploy HDFS NameNodes
+  hosts: namenodes
+  become: true
+  roles:
+    - hdfs_namenode
+
+- name: Deploy HDFS DataNodes
+  hosts: datanodes
+  become: true
+  roles:
+    - hdfs_datanode

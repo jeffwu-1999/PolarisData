@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: starrocks-operator
+  namespace: {{ .Values.Namespace }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: starrocks-operator
+  template:
+    metadata:
+      labels:
+        app: starrocks-operator
+    spec:
+      automountServiceAccountToken: true
+      serviceAccountName: starrocks-operator
+      containers:
+      - name: manager
+        image: starrocks/operator:v1.11.4
+        command: ["/sroperator"]
+        args:
+        - --leader-elect
+        - --zap-time-encoding=iso8601
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 8081
+          initialDelaySeconds: 15
+          periodSeconds: 20
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 8081
+          initialDelaySeconds: 5
+          periodSeconds: 10
